@@ -1,0 +1,134 @@
+---
+import { render } from 'astro:content';
+import Cta from '../Cta.astro';
+import JsonLd from '../JsonLd.astro';
+import Base from '../../layouts/Base.astro';
+import { COPY } from '../../lib/copy';
+import { projectPath, ROUTES } from '../../lib/i18n';
+import { getProjects, type ProjectEntry } from '../../lib/projects';
+import { SITE, type Lang } from '../../lib/site';
+
+interface Props {
+  project: ProjectEntry;
+  lang: Lang;
+}
+
+const { project, lang } = Astro.props;
+const t = COPY[lang];
+const other = lang === 'id' ? 'en' : 'id';
+const { Content } = await render(project);
+const others = (await getProjects(lang)).filter((item) => item.id !== project.id).slice(0, 2);
+const origin = Astro.site ?? new URL('https://wp-portfolio.pages.dev');
+const url = new URL(projectPath(lang, project.id), origin).toString();
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  name: project.data.title,
+  description: project.data.summary,
+  url,
+  dateCreated: project.data.year,
+  keywords: project.data.stack.join(', '),
+  creator: {
+    '@type': 'Person',
+    name: SITE.name,
+    url: origin.toString(),
+    sameAs: [SITE.github],
+  },
+};
+---
+
+<Base
+  lang={lang}
+  alternate={projectPath(other, project.id)}
+  navKey="work"
+  title={project.data.title}
+  description={project.data.summary}
+  type="article"
+>
+  <Fragment slot="head"><JsonLd data={jsonLd} /></Fragment>
+
+  <article class="shell pb-16 pt-12 sm:pt-16">
+    <a href={ROUTES.work[lang]} class="link-arrow">
+      <span aria-hidden="true">←</span>
+      {t.project.back}
+    </a>
+
+    <header class="mt-8 max-w-3xl">
+      <p class="eyebrow">{t.project.eyebrow}</p>
+      <h1 class="mt-4 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
+        {project.data.title}
+      </h1>
+      <p class="mt-5 text-lg text-muted">{project.data.summary}</p>
+    </header>
+
+    <dl class="mt-10 grid gap-6 border-y border-line py-6 sm:grid-cols-3">
+      <div>
+        <dt class="eyebrow">{t.project.year}</dt>
+        <dd class="mt-1.5 text-sm">{project.data.year}</dd>
+      </div>
+      <div>
+        <dt class="eyebrow">{t.project.role}</dt>
+        <dd class="mt-1.5 text-sm">{project.data.role}</dd>
+      </div>
+      <div>
+        <dt class="eyebrow">{t.project.stack}</dt>
+        <dd class="mt-1.5 flex flex-wrap gap-1.5">
+          {project.data.stack.map((item) => <span class="chip">{item}</span>)}
+        </dd>
+      </div>
+    </dl>
+
+    {
+      project.data.links.length > 0 && (
+        <p class="mt-6 flex flex-wrap items-center gap-3 text-sm">
+          <span class="eyebrow">{t.project.links}</span>
+          {project.data.links.map((link) => (
+            <a
+              href={link.href}
+              class="text-brand hover:underline"
+              target={link.href.startsWith('http') ? '_blank' : undefined}
+              rel={link.href.startsWith('http') ? 'noopener' : undefined}
+            >
+              {link.label}
+            </a>
+          ))}
+        </p>
+      )
+    }
+
+    <div class="prose mt-12 max-w-3xl">
+      <Content />
+    </div>
+
+    {
+      others.length > 0 && (
+        <section class="mt-16 max-w-3xl border-t border-line pt-8" aria-labelledby="karya-lain">
+          <h2 id="karya-lain" class="eyebrow">
+            {t.project.more}
+          </h2>
+          <ul class="mt-4 flex flex-col divide-y divide-line">
+            {others.map((item) => (
+              <li>
+                <a
+                  href={projectPath(lang, item.id)}
+                  class="flex items-center justify-between gap-4 py-4 transition-colors hover:text-brand"
+                >
+                  <span>
+                    <span class="block font-medium">{item.data.title}</span>
+                    <span class="mt-0.5 block text-sm text-muted">{item.data.summary}</span>
+                  </span>
+                  <span class="font-mono text-sm text-muted" aria-hidden="true">
+                    →
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </article>
+
+  <Cta lang={lang} title={t.project.ctaTitle} body={t.project.ctaBody} button={t.home.ctaButton} />
+</Base>

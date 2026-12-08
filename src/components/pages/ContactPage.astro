@@ -1,0 +1,118 @@
+---
+import Base from '../../layouts/Base.astro';
+import { COPY } from '../../lib/copy';
+import { route, ROUTES } from '../../lib/i18n';
+import { contactHref, SITE, type Lang } from '../../lib/site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = COPY[lang];
+const other = lang === 'id' ? 'en' : 'id';
+const whatsapp = SITE.whatsapp.replace(/\D/g, '');
+const buttonLabel = whatsapp ? t.contact.buttonWhatsapp : t.contact.buttonEmail;
+---
+
+<Base
+  lang={lang}
+  alternate={ROUTES.contact[other]}
+  navKey="contact"
+  title={t.nav.contact}
+  description={t.contact.lead}
+>
+  <section class="shell pb-16 pt-14 sm:pt-20">
+    <p class="eyebrow">{t.contact.eyebrow}</p>
+    <h1 class="mt-5 max-w-3xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
+      {t.contact.title}
+    </h1>
+    <p class="mt-5 max-w-2xl text-lg text-muted">{t.contact.lead}</p>
+
+    <div class="mt-10 grid gap-5 lg:grid-cols-[1.05fr_0.95fr]">
+      <div class="card p-6 sm:p-8">
+        <dl class="flex flex-col divide-y divide-line">
+          {
+            SITE.email && (
+              <div class="flex flex-col gap-1 py-4 first:pt-0">
+                <dt class="eyebrow">{t.contact.emailLabel}</dt>
+                <dd>
+                  <a href={`mailto:${SITE.email}`} class="text-lg text-brand hover:underline">
+                    {SITE.email}
+                  </a>
+                </dd>
+              </div>
+            )
+          }
+
+          {
+            whatsapp && (
+              <div class="flex flex-col gap-1 py-4 first:pt-0">
+                <dt class="eyebrow">{t.contact.whatsappLabel}</dt>
+                <dd>
+                  <a
+                    href={`https://wa.me/${whatsapp}`}
+                    class="text-lg text-brand hover:underline"
+                    target="_blank"
+                    rel="noopener"
+                  >
+                    +{whatsapp}
+                  </a>
+                </dd>
+              </div>
+            )
+          }
+
+          <div class="flex flex-col gap-1 py-4">
+            <dt class="eyebrow">{t.contact.githubLabel}</dt>
+            <dd>
+              <a
+                href={SITE.github}
+                class="text-lg text-brand hover:underline"
+                target="_blank"
+                rel="me noopener"
+              >
+                {SITE.github.replace('https://github.com/', '')}
+              </a>
+            </dd>
+          </div>
+
+          <div class="flex flex-col gap-1 py-4">
+            <dt class="eyebrow">{t.contact.locationLabel}</dt>
+            <dd class="text-sm">{SITE.location[lang]}</dd>
+          </div>
+
+          <div class="flex flex-col gap-1 py-4 last:pb-0">
+            <dt class="eyebrow">{t.contact.responseLabel}</dt>
+            <dd class="text-sm text-muted">{t.contact.responseValue}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="card flex flex-col p-6 sm:p-8">
+        <h2 class="text-xl font-semibold tracking-tight">{t.contact.checklistTitle}</h2>
+        <ul class="mt-4 flex flex-col gap-2.5 text-sm">
+          {
+            t.contact.checklist.map((item) => (
+              <li class="flex gap-2.5">
+                <span class="mt-0.5 font-mono text-brand" aria-hidden="true">
+                  +
+                </span>
+                <span>{item}</span>
+              </li>
+            ))
+          }
+        </ul>
+
+        <a href={contactHref()} class="btn btn-primary mt-7 self-start">
+          {buttonLabel}
+          <span aria-hidden="true">→</span>
+        </a>
+        <a href={route('work', lang)} class="link-arrow mt-4">
+          {t.contact.workLink}
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>

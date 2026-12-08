@@ -1,0 +1,48 @@
+---
+import Cta from '../Cta.astro';
+import ServiceCard from '../ServiceCard.astro';
+import { SERVICES } from '../../data/services';
+import Base from '../../layouts/Base.astro';
+import { COPY } from '../../lib/copy';
+import { ROUTES } from '../../lib/i18n';
+import type { Lang } from '../../lib/site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = COPY[lang];
+const other = lang === 'id' ? 'en' : 'id';
+const services = SERVICES[lang];
+---
+
+<Base
+  lang={lang}
+  alternate={ROUTES.services[other]}
+  navKey="services"
+  title={t.nav.services}
+  description={t.servicesPage.intro}
+>
+  <section class="shell pb-12 pt-14 sm:pt-20">
+    <p class="eyebrow">{t.servicesPage.eyebrow}</p>
+    <h1 class="mt-5 max-w-3xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
+      {t.servicesPage.title}
+    </h1>
+    <p class="mt-5 max-w-2xl text-lg text-muted">{t.servicesPage.intro}</p>
+  </section>
+
+  <section class="shell pb-8" aria-label={t.nav.services}>
+    <div class="grid gap-4 sm:grid-cols-2">
+      {services.map((service, index) => <ServiceCard service={service} index={index} lang={lang} />)}
+    </div>
+  </section>
+
+  <section class="shell py-8">
+    <p class="rounded-card border border-dashed border-line p-5 text-sm text-muted">
+      {t.servicesPage.priceNote}
+    </p>
+  </section>
+
+  <Cta lang={lang} title={t.servicesPage.ctaTitle} body={t.servicesPage.ctaBody} button={t.home.ctaButton} />
+</Base>

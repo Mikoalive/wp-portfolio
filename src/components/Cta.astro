@@ -1,0 +1,38 @@
+---
+import { COPY } from '../lib/copy';
+import { route } from '../lib/i18n';
+import { contactHref, type Lang } from '../lib/site';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  body: string;
+  button: string;
+}
+
+const { lang, title, body, button } = Astro.props;
+const t = COPY[lang];
+---
+
+<section class="shell pb-20 pt-6">
+  <div class="card relative overflow-hidden p-8 sm:p-12">
+    <div
+      class="pointer-events-none absolute inset-0 opacity-60"
+      aria-hidden="true"
+      style="background-image: radial-gradient(80% 120% at 100% 0%, rgba(62,207,142,0.12), transparent 60%), linear-gradient(to right, rgba(62,207,142,0.07) 1px, transparent 1px); background-size: auto, 40px 40px;"
+    >
+    </div>
+
+    <div class="relative max-w-2xl">
+      <h2 class="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{title}</h2>
+      <p class="mt-4 text-muted">{body}</p>
+      <div class="mt-7 flex flex-wrap gap-3">
+        <a href={contactHref()} class="btn btn-primary">
+          {button}
+          <span aria-hidden="true">→</span>
+        </a>
+        <a href={route('work', lang)} class="btn btn-ghost">{t.contact.workLink}</a>
+      </div>
+    </div>
+  </div>
+</section>

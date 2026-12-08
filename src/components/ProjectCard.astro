@@ -1,0 +1,52 @@
+---
+import { COPY } from '../lib/copy';
+import { projectPath } from '../lib/i18n';
+import type { ProjectEntry } from '../lib/projects';
+import type { Lang } from '../lib/site';
+
+interface Props {
+  project: ProjectEntry;
+  lang: Lang;
+  index: number;
+}
+
+const { project, lang, index } = Astro.props;
+const t = COPY[lang];
+const href = projectPath(lang, project.id);
+const number = String(index + 1).padStart(2, '0');
+---
+
+<article class="card group h-full overflow-hidden transition-colors hover:border-brand/50">
+  <a href={href} class="flex h-full flex-col">
+    <div
+      class="relative aspect-[16/10] overflow-hidden border-b border-line bg-brand-soft"
+      style="background-image: radial-gradient(120% 100% at 100% 0%, rgba(62,207,142,0.16), transparent 60%), linear-gradient(to right, rgba(62,207,142,0.10) 1px, transparent 1px), linear-gradient(to bottom, rgba(62,207,142,0.10) 1px, transparent 1px); background-size: auto, 32px 32px, 32px 32px;"
+    >
+      <span class="absolute left-5 top-4 font-mono text-[11px] uppercase tracking-widest text-brand">
+        {project.data.year}
+      </span>
+      <span
+        class="absolute -bottom-8 -right-3 font-mono text-[130px] leading-none text-brand/10"
+        aria-hidden="true">{number}</span
+      >
+      <span
+        class="absolute bottom-4 left-5 right-16 text-2xl font-semibold leading-tight tracking-tight text-ink"
+      >
+        {project.data.title}
+      </span>
+    </div>
+
+    <div class="flex flex-1 flex-col p-5">
+      <p class="text-sm text-muted">{project.data.summary}</p>
+
+      <div class="mt-4 flex flex-wrap gap-1.5">
+        {project.data.stack.slice(0, 4).map((item) => <span class="chip">{item}</span>)}
+      </div>
+
+      <span class="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-brand">
+        {t.workPage.read}
+        <span aria-hidden="true">→</span>
+      </span>
+    </div>
+  </a>
+</article>

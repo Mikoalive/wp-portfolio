@@ -1,0 +1,375 @@
+{
+  "version": 1,
+  "title": "Panduan Membangun Website",
+  "description": "Satu fase = satu tujuan. Kerjakan berurutan, centang di dashboard, jangan lompat.",
+  "phases": [
+    {
+      "id": "fase-0-audit",
+      "phase": 0,
+      "title": "Audit",
+      "goal": "Memastikan kamu tahu situs ini untuk siapa dan apakah benar butuh WordPress, sebelum menyentuh kode.",
+      "time": "30–60 menit",
+      "doneWhen": "Jalur dipilih dan alasannya tertulis di README proyek.",
+      "steps": [
+        {
+          "id": "0.1",
+          "text": "Tulis tujuan situs dalam satu kalimat: siapa, apa, kenapa.",
+          "action": null
+        },
+        {
+          "id": "0.2",
+          "text": "Tentukan jenisnya: statis (blog, profil, landing) atau dinamis (login, keranjang, form kompleks).",
+          "action": null
+        },
+        {
+          "id": "0.3",
+          "text": "Kalau sudah punya WordPress, cek REST API-nya harus membalas HTTP 200.",
+          "action": "check-wp"
+        },
+        {
+          "id": "0.4",
+          "text": "Catat inventaris konten: jumlah post, jumlah halaman, kategori utama.",
+          "action": null
+        },
+        {
+          "id": "0.5",
+          "text": "Kumpulkan 2–3 referensi desain, dan tulis apa yang disukai dari masing-masing.",
+          "action": null
+        },
+        {
+          "id": "0.6",
+          "text": "Putuskan jalur: headless WP + Astro, Astro + Markdown, atau tema WP klasik. Tulis alasannya di README proyek.",
+          "action": null
+        }
+      ],
+      "commands": [
+        {
+          "label": "Cek REST API WordPress",
+          "code": "curl.exe -s -o NUL -w \"%{http_code}\" \"https://domain-kamu.com/wp-json/wp/v2/posts?per_page=1\""
+        }
+      ],
+      "pitfalls": [
+        "Mulai desain sebelum struktur konten jelas. Hampir selalu berakhir bongkar ulang.",
+        "Memilih headless padahal butuh WooCommerce. Keranjang dan pembayaran butuh PHP, bukan HTML statis."
+      ]
+    },
+    {
+      "id": "fase-1-fondasi",
+      "phase": 1,
+      "title": "Fondasi",
+      "goal": "Proyek bisa di-build dan dijalankan di komputermu sendiri, tanpa menyentuh desain dulu.",
+      "time": "30–45 menit",
+      "doneWhen": "npm run build sukses, dev server jalan, dan commit pertama ada.",
+      "steps": [
+        {
+          "id": "1.1",
+          "text": "Pastikan folder proyek sudah dibuat dari template (bukan scaffold dari nol).",
+          "action": null
+        },
+        {
+          "id": "1.2",
+          "text": "Pasang dependensi.",
+          "action": "install"
+        },
+        {
+          "id": "1.3",
+          "text": "Build pertama HARUS sukses sebelum kamu mengubah apa pun.",
+          "action": "build"
+        },
+        {
+          "id": "1.4",
+          "text": "Ubah nama dan deskripsi situs di src/lib/site.ts.",
+          "action": null
+        },
+        {
+          "id": "1.5",
+          "text": "Sesuaikan warna dan font di src/styles/tokens.css bila perlu. Tema bawaan sudah gelap; jaga maksimal 8 token.",
+          "action": null
+        },
+        {
+          "id": "1.6",
+          "text": "Inisialisasi git dan buat commit pertama.",
+          "action": "git-init"
+        },
+        {
+          "id": "1.7",
+          "text": "Jalankan dev server dan buka http://localhost:4321 untuk memastikan halaman tampil.",
+          "action": "dev-start"
+        }
+      ],
+      "commands": [
+        { "label": "Build produksi", "code": "npm run build" },
+        { "label": "Pemeriksaan TypeScript", "code": "npx astro check" }
+      ],
+      "pitfalls": [
+        "Mengubah desain sebelum build pertama sukses. Kalau build sudah gagal sejak awal, kamu tidak tahu apa yang merusaknya.",
+        "Menambah dependensi untuk hal yang sudah disediakan Astro atau Tailwind."
+      ]
+    },
+    {
+      "id": "fase-2-integrasi",
+      "phase": 2,
+      "title": "Integrasi",
+      "goal": "Konten dari WordPress masuk ke HTML hasil build, tanpa kredensial bocor ke browser.",
+      "time": "45–90 menit",
+      "doneWhen": "Build menghasilkan halaman berisi artikel nyata dari WordPress.",
+      "steps": [
+        {
+          "id": "2.1",
+          "text": "Isi WP_URL dan WP_USER di file .env proyek ini.",
+          "action": null
+        },
+        {
+          "id": "2.2",
+          "text": "Buat Application Password di wp-admin (Users > Profile) lalu simpan sebagai environment mesin, bukan file.",
+          "action": null
+        },
+        {
+          "id": "2.3",
+          "text": "Cek koneksi WordPress dari dashboard.",
+          "action": "check-wp"
+        },
+        {
+          "id": "2.4",
+          "text": "Build ulang dan pastikan artikel WordPress muncul (bukan halaman kosong).",
+          "action": "build"
+        },
+        {
+          "id": "2.5",
+          "text": "Buka dist/index.html dan cek satu artikel benar-benar ada isinya.",
+          "action": null
+        },
+        {
+          "id": "2.6",
+          "text": "Biarkan WP_ALLOW_EMPTY kosong. Build harus gagal keras kalau WordPress tidak bisa dihubungi.",
+          "action": null
+        }
+      ],
+      "commands": [
+        {
+          "label": "Set Application Password (jalankan sekali, lalu buka terminal baru)",
+          "code": "setx WP_APP_PASSWORD \"xxxx xxxx xxxx xxxx\""
+        },
+        {
+          "label": "Cek koneksi dengan kredensial",
+          "code": "curl.exe -s -u \"user:app-password\" \"https://domain-kamu.com/wp-json/wp/v2/users/me\""
+        }
+      ],
+      "pitfalls": [
+        "Hosting membuang header Authorization. Gejalanya: endpoint publik jalan, endpoint privat 401.",
+        "Permalink masih Plain. REST API butuh permalink Post name agar slug bekerja."
+      ]
+    },
+    {
+      "id": "fase-3-halaman",
+      "phase": 3,
+      "title": "Halaman",
+      "goal": "Semua halaman inti jadi, rapi di ponsel, dan bisa dipakai tanpa mouse.",
+      "time": "2–6 jam",
+      "doneWhen": "Home, Blog, Post, halaman statis, dan 404 semuanya tampil benar di 360/768/1280 px.",
+      "steps": [
+        {
+          "id": "3.1",
+          "text": "Jalankan dev server supaya perubahan langsung terlihat.",
+          "action": "dev-start"
+        },
+        {
+          "id": "3.2",
+          "text": "Rapikan Home: satu pesan utama yang jelas, satu ajakan bertindak.",
+          "action": null
+        },
+        {
+          "id": "3.3",
+          "text": "Rapikan halaman Blog: daftar tulisan dengan tanggal dan ringkasan.",
+          "action": null
+        },
+        {
+          "id": "3.4",
+          "text": "Rapikan halaman Post: judul, tanggal, isi, dan navigasi ke tulisan lain.",
+          "action": null
+        },
+        {
+          "id": "3.5",
+          "text": "Isi minimal satu halaman statis (Tentang atau Kontak).",
+          "action": null
+        },
+        {
+          "id": "3.6",
+          "text": "Pastikan halaman 404 tampil rapi dan punya jalan kembali ke beranda.",
+          "action": null
+        },
+        {
+          "id": "3.7",
+          "text": "Uji di 360 px, 768 px, dan 1280 px. Cek navigasi keyboard (Tab, Enter, Esc).",
+          "action": null
+        },
+        {
+          "id": "3.8",
+          "text": "Hentikan dev server kalau sudah selesai.",
+          "action": "dev-stop"
+        }
+      ],
+      "commands": [],
+      "pitfalls": [
+        "Mendesain desktop lebih dulu, lalu menambal versi ponsel. Selalu mulai dari 360 px.",
+        "Menambah halaman yang tidak diminta. Setiap halaman harus punya alasan."
+      ]
+    },
+    {
+      "id": "fase-4-seo",
+      "phase": 4,
+      "title": "SEO & Performa",
+      "goal": "Google bisa membaca situs dengan benar dan halaman terasa cepat.",
+      "time": "1–2 jam",
+      "doneWhen": "Lighthouse 95+ untuk Performance, Accessibility, SEO, dan Best Practices.",
+      "steps": [
+        {
+          "id": "4.1",
+          "text": "Pastikan setiap halaman punya title dan description unik.",
+          "action": null
+        },
+        {
+          "id": "4.2",
+          "text": "Cek canonical, Open Graph, dan Twitter card ada di HTML sumber.",
+          "action": null
+        },
+        {
+          "id": "4.3",
+          "text": "Verifikasi /sitemap.xml dan /robots.txt bisa dibuka setelah build.",
+          "action": "build"
+        },
+        {
+          "id": "4.4",
+          "text": "Tambahkan structured data (Article, BreadcrumbList) di halaman yang relevan.",
+          "action": null
+        },
+        {
+          "id": "4.5",
+          "text": "Semua gambar punya alt, width, height, dan loading lazy.",
+          "action": null
+        },
+        {
+          "id": "4.6",
+          "text": "Jalankan Lighthouse pada hasil build, capai skor 95+ di keempat kategori.",
+          "action": null
+        }
+      ],
+      "commands": [
+        { "label": "Build lalu jalankan preview", "code": "npm run build; npm run preview" },
+        { "label": "Cek ukuran hasil build", "code": "Get-ChildItem dist -Recurse | Measure-Object Length -Sum" }
+      ],
+      "pitfalls": [
+        "Menunda SEO sampai akhir. Judul dan canonical paling murah dikerjakan saat halaman masih baru.",
+        "Mengoptimasi skor Lighthouse dengan trik, bukan memperbaiki penyebabnya (gambar kebesaran, font berlebihan)."
+      ]
+    },
+    {
+      "id": "fase-5-deploy",
+      "phase": 5,
+      "title": "Deploy",
+      "goal": "Situs bisa dibuka publik lewat domain sendiri, dan terupdate saat konten baru terbit.",
+      "time": "1–3 jam",
+      "doneWhen": "Domain aktif dengan HTTPS, dan publish di WordPress memicu rebuild.",
+      "steps": [
+        {
+          "id": "5.1",
+          "text": "Pastikan git terpasang, lalu buat repo GitHub dan hubungkan sebagai remote origin.",
+          "action": null
+        },
+        {
+          "id": "5.2",
+          "text": "Hubungkan repo ke Cloudflare Pages: build command npm run build, output dist. Biarkan .nvmrc menentukan Node 22.",
+          "action": null
+        },
+        {
+          "id": "5.3",
+          "text": "Isi environment variables di dashboard Cloudflare, bukan di repo.",
+          "action": null
+        },
+        {
+          "id": "5.4",
+          "text": "Aktifkan domain, HTTPS, dan redirect www ke domain utama.",
+          "action": null
+        },
+        {
+          "id": "5.5",
+          "text": "Siapkan redirect 301 dari semua URL WordPress lama ke URL baru.",
+          "action": null
+        },
+        {
+          "id": "5.6",
+          "text": "Pasang webhook WordPress agar publish memicu rebuild otomatis.",
+          "action": null
+        },
+        {
+          "id": "5.7",
+          "text": "Commit dan push perubahan terakhir ke GitHub.",
+          "action": "push"
+        }
+      ],
+      "commands": [
+        {
+          "label": "Pasang git (jalankan sekali)",
+          "code": "winget install --id Git.Git -e --source winget"
+        },
+        {
+          "label": "Tambah remote",
+          "code": "git remote add origin https://github.com/username/nama-repo.git"
+        },
+        {
+          "label": "Push pertama",
+          "code": "git push -u origin main"
+        }
+      ],
+      "pitfalls": [
+        "Lupa redirect 301. Semua peringkat SEO lama hilang saat pindah domain.",
+        "Menyimpan kredensial di repo. Pakai environment variables di dashboard hosting."
+      ]
+    },
+    {
+      "id": "fase-6-operasional",
+      "phase": 6,
+      "title": "Operasional",
+      "goal": "Situs tetap aman dan bisa dipulihkan setelah kamu tutup laptop.",
+      "time": "1–2 jam, lalu berkala",
+      "doneWhen": "Backup terjadwal, monitoring aktif, dan runbook tertulis.",
+      "steps": [
+        {
+          "id": "6.1",
+          "text": "Siapkan backup WordPress: plugin backup plus ekspor XML berkala ke lokal.",
+          "action": null
+        },
+        {
+          "id": "6.2",
+          "text": "Pasang uptime monitoring gratis dan kirim notifikasi ke email.",
+          "action": null
+        },
+        {
+          "id": "6.3",
+          "text": "Pasang analytics ringan (Cloudflare Analytics atau Plausible).",
+          "action": null
+        },
+        {
+          "id": "6.4",
+          "text": "Jadwalkan update WordPress, tema, dan plugin. Selalu backup dan uji di staging dulu.",
+          "action": null
+        },
+        {
+          "id": "6.5",
+          "text": "Tulis runbook: cara rollback, cara ganti domain, di mana kredensial disimpan.",
+          "action": null
+        },
+        {
+          "id": "6.6",
+          "text": "Tinjau panduan ini setiap tiga bulan dan perbarui bila ada yang berubah.",
+          "action": null
+        }
+      ],
+      "commands": [],
+      "pitfalls": [
+        "Auto-update di produksi tanpa backup. Satu plugin bermasalah bisa mematikan situs.",
+        "Tidak ada catatan kredensial. Saat butuh panik, semuanya harus dicari ulang."
+      ]
+    }
+  ]
+}

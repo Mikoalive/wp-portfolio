@@ -1,0 +1,172 @@
+---
+import Cta from '../Cta.astro';
+import JsonLd from '../JsonLd.astro';
+import ProjectCard from '../ProjectCard.astro';
+import ServiceCard from '../ServiceCard.astro';
+import { SERVICES } from '../../data/services';
+import Base from '../../layouts/Base.astro';
+import { COPY } from '../../lib/copy';
+import { route, ROUTES } from '../../lib/i18n';
+import { getFeaturedProjects } from '../../lib/projects';
+import { contactHref, SITE, type Lang } from '../../lib/site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = COPY[lang];
+const other = lang === 'id' ? 'en' : 'id';
+const projects = await getFeaturedProjects(lang, 3);
+const services = SERVICES[lang];
+const origin = Astro.site ?? new URL('https://wp-portfolio.pages.dev');
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'ProfessionalService',
+      '@id': `${origin.toString()}#business`,
+      name: SITE.name,
+      description: t.meta.description,
+      url: origin.toString(),
+      email: SITE.email,
+      areaServed: 'Indonesia',
+      knowsLanguage: ['id', 'en'],
+      sameAs: [SITE.github],
+      founder: {
+        '@type': 'Person',
+        name: SITE.name,
+        url: origin.toString(),
+        sameAs: [SITE.github],
+      },
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${origin.toString()}#website`,
+      url: origin.toString(),
+      name: SITE.name,
+      inLanguage: lang,
+      publisher: { '@id': `${origin.toString()}#business` },
+    },
+  ],
+};
+---
+
+<Base lang={lang} alternate={ROUTES.home[other]} navKey="home" description={t.meta.description}>
+  <Fragment slot="head"><JsonLd data={jsonLd} /></Fragment>
+
+  <section class="shell pb-14 pt-14 sm:pb-20 sm:pt-20">
+    <div class="flex flex-wrap items-center gap-3">
+      <p class="eyebrow">{t.home.eyebrow}</p>
+      <span class="hidden h-px w-10 bg-line sm:block" aria-hidden="true"></span>
+      <p class="inline-flex items-center gap-2 text-xs text-muted">
+        <span class="inline-block h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true"></span>
+        {t.footer.available}
+      </p>
+    </div>
+
+    <h1 class="mt-6 max-w-4xl text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
+      {t.home.title}
+      {' '}
+      <span class="text-brand">{t.home.titleAccent}</span>
+    </h1>
+
+    <p class="mt-6 max-w-2xl text-lg text-muted">{t.home.intro}</p>
+
+    <div class="mt-8 flex flex-wrap items-center gap-3">
+      <a href={contactHref()} class="btn btn-primary">
+        {t.home.primaryCta}
+        <span aria-hidden="true">→</span>
+      </a>
+      <a href={route('work', lang)} class="btn btn-ghost">{t.home.secondaryCta}</a>
+    </div>
+
+    <ul class="mt-12 flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-5">
+      {
+        t.home.facts.map((fact) => (
+          <li class="font-mono text-[11px] uppercase tracking-widest text-muted">{fact}</li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="shell py-14 sm:py-16" aria-labelledby="layanan">
+    <div class="flex flex-wrap items-end justify-between gap-3 border-b border-line pb-4">
+      <div>
+        <p class="eyebrow">{t.nav.services}</p>
+        <h2 id="layanan" class="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+          {t.home.servicesTitle}
+        </h2>
+      </div>
+      <a href={route('services', lang)} class="link-arrow">
+        {t.nav.services}
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+    <p class="mt-4 max-w-2xl text-sm text-muted">{t.home.servicesNote}</p>
+
+    <div class="mt-8 grid gap-4 sm:grid-cols-2">
+      {services.map((service, index) => <ServiceCard service={service} index={index} lang={lang} />)}
+    </div>
+  </section>
+
+  <section class="shell py-14 sm:py-16" aria-labelledby="karya">
+    <div class="flex flex-wrap items-end justify-between gap-3 border-b border-line pb-4">
+      <div>
+        <p class="eyebrow">{t.nav.work}</p>
+        <h2 id="karya" class="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+          {t.home.workTitle}
+        </h2>
+      </div>
+      <a href={route('work', lang)} class="link-arrow">
+        {t.home.workAll}
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+    <p class="mt-4 max-w-2xl text-sm text-muted">{t.home.workNote}</p>
+
+    {
+      projects.length > 0 ? (
+        <div class="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {projects.map((project, index) => (
+            <ProjectCard project={project} lang={lang} index={index} />
+          ))}
+        </div>
+      ) : (
+        <p class="mt-8 rounded-card border border-dashed border-line p-6 text-sm text-muted">
+          {COPY[lang].workPage.empty}
+        </p>
+      )
+    }
+  </section>
+
+  <section class="shell py-14 sm:py-16" aria-labelledby="cara-kerja">
+    <div class="grid gap-10 border-t border-line pt-10 lg:grid-cols-[0.9fr_1.1fr]">
+      <div>
+        <p class="eyebrow">{t.home.aboutEyebrow}</p>
+        <h2 id="cara-kerja" class="mt-3 text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
+          {t.home.aboutTitle}
+        </h2>
+      </div>
+      <div>
+        <p class="max-w-xl text-muted">{t.home.aboutBody}</p>
+        <ul class="mt-6 flex flex-col gap-2 text-sm">
+          {
+            t.home.aboutPoints.map((point) => (
+              <li class="flex gap-2.5">
+                <span class="mt-0.5 font-mono text-brand" aria-hidden="true">
+                  +
+                </span>
+                <span>{point}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <a href={route('about', lang)} class="btn btn-ghost mt-7">{t.home.aboutCta}</a>
+      </div>
+    </div>
+  </section>
+
+  <Cta lang={lang} title={t.home.ctaTitle} body={t.home.ctaBody} button={t.home.ctaButton} />
+</Base>

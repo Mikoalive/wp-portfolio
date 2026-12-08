@@ -1,0 +1,55 @@
+---
+import Cta from '../Cta.astro';
+import ProjectCard from '../ProjectCard.astro';
+import Base from '../../layouts/Base.astro';
+import { COPY } from '../../lib/copy';
+import { ROUTES } from '../../lib/i18n';
+import { getProjects } from '../../lib/projects';
+import type { Lang } from '../../lib/site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = COPY[lang];
+const other = lang === 'id' ? 'en' : 'id';
+const projects = await getProjects(lang);
+---
+
+<Base
+  lang={lang}
+  alternate={ROUTES.work[other]}
+  navKey="work"
+  title={t.nav.work}
+  description={t.workPage.intro}
+>
+  <section class="shell pb-10 pt-14 sm:pt-20">
+    <p class="eyebrow">{t.workPage.eyebrow}</p>
+    <h1 class="mt-5 max-w-3xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
+      {t.workPage.title}
+    </h1>
+    <p class="mt-5 max-w-2xl text-lg text-muted">{t.workPage.intro}</p>
+    <p class="mt-6 font-mono text-[11px] uppercase tracking-widest text-muted">
+      {projects.length} {t.workPage.countLabel}
+    </p>
+  </section>
+
+  <section class="shell pb-16" aria-label={t.nav.work}>
+    {
+      projects.length > 0 ? (
+        <div class="grid gap-5 md:grid-cols-2">
+          {projects.map((project, index) => (
+            <ProjectCard project={project} lang={lang} index={index} />
+          ))}
+        </div>
+      ) : (
+        <p class="rounded-card border border-dashed border-line p-6 text-sm text-muted">
+          {t.workPage.empty}
+        </p>
+      )
+    }
+  </section>
+
+  <Cta lang={lang} title={t.project.ctaTitle} body={t.project.ctaBody} button={t.home.ctaButton} />
+</Base>
